@@ -32,6 +32,7 @@ jobs:
           cp package.json /tmp/release/
           git checkout --orphan release
           git rm -rf .
+          git clean -fdx
           cp -r /tmp/release/dist ./dist
           cp /tmp/release/package.json ./package.json
           git add dist/ package.json
