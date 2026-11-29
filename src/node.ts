@@ -3,34 +3,39 @@
 import { appendFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 import type { Request, Response, NextFunction } from 'express';
-import { CoreLogger } from './core.js';
-import { formatEntry } from './core.js';
+import { CoreLogger, formatEntry, formatDate } from './core.js';
 import type { LogEntry, LoggerConfig, LogLevel } from './types.js';
 
 export class NodeLogger extends CoreLogger {
+  private queue: Promise<void> = Promise.resolve();
+
   constructor(config: LoggerConfig = {}) {
     super(config);
   }
 
-  protected override async log(level: LogLevel, message: string, data?: unknown): Promise<void> {
+  protected override log(level: LogLevel, message: string, data?: unknown): void {
     if (!this.shouldLog(level)) return;
     const entry = this.createEntry(level, message, data);
     this.writeToConsole(entry);
     if (this.config.fileOutput) {
-      await this.writeToFile(entry);
+      this.queue = this.queue.then(()=> this.writeToFile(entry));
     }
   }
 
   private async writeToFile(entry: LogEntry): Promise<void> {
     try {
       await mkdir(this.config.logDir, { recursive: true });
-      const date = entry.timestamp.toISOString().slice(0, 10);
+      const date = formatDate(entry.timestamp);
       const filename = join(this.config.logDir, `${date}.log`);
       const line = formatEntry(entry, false) + '\n';
       await appendFile(filename, line, 'utf-8');
     } catch (err) {
       console.error('[Logger] ファイル出力に失敗しました:', err);
     }
+  }
+
+  public async flush(): Promise<void>{
+    return this.queue;
   }
 
   // Expressミドルウェア
