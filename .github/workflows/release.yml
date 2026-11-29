@@ -30,11 +30,13 @@ jobs:
           mkdir /tmp/release
           cp -r dist/ /tmp/release/
           cp package.json /tmp/release/
+          cp README.md /tmp/release/
           git checkout --orphan release
           git rm -rf .
           git clean -fdx
           cp -r /tmp/release/dist ./dist
           cp /tmp/release/package.json ./package.json
-          git add dist/ package.json
+          cp /tmp/release/README.md ./README.md
+          git add dist/ package.json README.md
           git commit -m "release: $(date +'%Y-%m-%d %H:%M:%S')"
           git push origin release --force
