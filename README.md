@@ -22,38 +22,38 @@ npm install github:akkun0830/logger#release
 
 ## エントリポイント
 
-| import パス | 内容 | 対象環境 |
-| --- | --- | --- |
-| `@akkun/logger` | `CoreLogger`、型定義 | ブラウザ / Node.js |
-| `@akkun/logger/node` | `NodeLogger`、`createLogger` | Node.js |
+| import パス          | 内容                         | 対象環境           |
+| -------------------- | ---------------------------- | ------------------ |
+| `@akkun/logger`      | `CoreLogger`、型定義         | ブラウザ / Node.js |
+| `@akkun/logger/node` | `NodeLogger`、`createLogger` | Node.js            |
 
 ## 使い方
 
 ### コアロガー（環境非依存）
 
 ```ts
-import { CoreLogger } from '@akkun/logger';
+import { CoreLogger } from "@akkun/logger";
 
-const logger = new CoreLogger({ minLevel: 'info' });
+const logger = new CoreLogger({ minLevel: "info" });
 
-logger.debug('これは出力されない');
-logger.info('起動しました');
-logger.warn('設定が見つかりません', { path: './config.json' });
-logger.error('処理に失敗しました', new Error('timeout'));
+logger.debug("これは出力されない");
+logger.info("起動しました");
+logger.warn("設定が見つかりません", { path: "./config.json" });
+logger.error("処理に失敗しました", new Error("timeout"));
 ```
 
 ### Node.js ロガー（ファイル出力あり）
 
 ```ts
-import { createLogger } from '@akkun/logger/node';
+import { createLogger } from "@akkun/logger/node";
 
 const logger = createLogger({
-  minLevel: 'debug',
+  minLevel: "debug",
   fileOutput: true,
-  logDir: './logs',
+  logDir: "./logs",
 });
 
-logger.info('サーバーを起動しました', { port: 3000 });
+logger.info("サーバーを起動しました", { port: 3000 });
 ```
 
 `fileOutput: true` のとき、`logDir` 配下に `YYYY-MM-DD.log` 形式のファイルへ追記されます。
@@ -70,7 +70,7 @@ logger.info('サーバーを起動しました', { port: 3000 });
 プロセス終了前など、書き込みの完了を保証したい場合は `flush()` を await してください。
 
 ```ts
-logger.info('シャットダウンします');
+logger.info("シャットダウンします");
 await logger.flush(); // ここまでに出したログがすべてファイルへ書き込まれるまで待つ
 process.exit(0);
 ```
@@ -80,8 +80,8 @@ process.exit(0);
 ### Express ミドルウェア
 
 ```ts
-import express from 'express';
-import { createLogger } from '@akkun/logger/node';
+import express from "express";
+import { createLogger } from "@akkun/logger/node";
 
 const app = express();
 const logger = createLogger({ fileOutput: true });
@@ -91,19 +91,19 @@ app.use(logger.requestLogger());
 
 レスポンス完了時に `METHOD URL STATUS 処理時間ms` を記録します。ステータスコードに応じてレベルが変わります。
 
-| ステータス | レベル |
-| --- | --- |
-| 500 以上 | `error` |
-| 400〜499 | `warn` |
-| それ以外 | `debug` |
+| ステータス | レベル  |
+| ---------- | ------- |
+| 500 以上   | `error` |
+| 400〜499   | `warn`  |
+| それ以外   | `debug` |
 
 ## 設定（`LoggerConfig`）
 
-| オプション | 型 | デフォルト | 説明 |
-| --- | --- | --- | --- |
-| `minLevel` | `LogLevel` | `'debug'` | これ以上のレベルのみ出力 |
-| `fileOutput` | `boolean` | `false` | ファイルへ出力するか（`NodeLogger` のみ有効） |
-| `logDir` | `string` | `'./logs'` | ログファイルの出力先ディレクトリ |
+| オプション   | 型         | デフォルト | 説明                                          |
+| ------------ | ---------- | ---------- | --------------------------------------------- |
+| `minLevel`   | `LogLevel` | `'debug'`  | これ以上のレベルのみ出力                      |
+| `fileOutput` | `boolean`  | `false`    | ファイルへ出力するか（`NodeLogger` のみ有効） |
+| `logDir`     | `string`   | `'./logs'` | ログファイルの出力先ディレクトリ              |
 
 レベルの順序は `debug < info < warn < error` です。
 
@@ -122,28 +122,28 @@ app.use(logger.requestLogger());
 
 ### `CoreLogger`（`@akkun/logger`）
 
-| メソッド | 説明 |
-| --- | --- |
+| メソッド                | 説明                 |
+| ----------------------- | -------------------- |
 | `debug(message, data?)` | `debug` レベルで出力 |
-| `info(message, data?)` | `info` レベルで出力 |
-| `warn(message, data?)` | `warn` レベルで出力 |
+| `info(message, data?)`  | `info` レベルで出力  |
+| `warn(message, data?)`  | `warn` レベルで出力  |
 | `error(message, data?)` | `error` レベルで出力 |
 
 ### `NodeLogger`（`@akkun/logger/node`）
 
 `CoreLogger` のメソッドに加えて以下を持ちます。
 
-| メソッド | 説明 |
-| --- | --- |
+| メソッド                 | 説明                                               |
+| ------------------------ | -------------------------------------------------- |
 | `flush(): Promise<void>` | それまでに出力したログのファイル書き込み完了を待つ |
-| `requestLogger()` | Express 用のリクエストログミドルウェアを返す |
+| `requestLogger()`        | Express 用のリクエストログミドルウェアを返す       |
 
 `createLogger(config?)` は `new NodeLogger(config)` のショートハンドです。
 
 ## 型
 
 ```ts
-type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+type LogLevel = "debug" | "info" | "warn" | "error";
 
 interface LogEntry {
   level: LogLevel;

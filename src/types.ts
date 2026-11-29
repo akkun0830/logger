@@ -1,6 +1,6 @@
 // src\types.ts
 
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+export type LogLevel = "debug" | "info" | "warn" | "error";
 
 export const LOG_LEVEL_RANK: Record<LogLevel, number> = {
   debug: 0,
