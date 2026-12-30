@@ -17,8 +17,14 @@ TypeScript 製のシンプルなロガーライブラリです。
 npm レジストリには公開しておらず、GitHub の `release` ブランチ（ビルド済み成果物）からインストールします。
 
 ```bash
+# 版を固定する（推奨）
+npm install github:akkun0830/logger#v1.0.0
+
+# 常に最新のビルドを使う
 npm install github:akkun0830/logger#release
 ```
+
+`v1.0.0` の形のタグは版ごとに 1 つで、あとから動かしません。
 
 ## エントリポイント
 
@@ -170,4 +176,18 @@ npm run dev     # tsx で watch 実行
 
 ## リリース
 
-`main` ブランチへ push すると GitHub Actions（`.github/workflows/release.yml`）がビルドを行い、`dist/` と `package.json` だけを含む `release` ブランチを強制 push で更新します。
+`main` ブランチへ push すると GitHub Actions（`.github/workflows/release.yml`）がビルドを行い、`dist/` と `package.json` と `README.md` だけを含む `release` ブランチを強制 push で更新します。
+
+`package.json` の `version` に対応するタグ（`v<version>`）がまだ無い場合は、`release` ブランチのコミットにそのタグを付けます。既にあるタグは上書きしません。
+
+### 版を上げる手順
+
+1. `package.json` の `version` を上げます（`package-lock.json` も一緒に更新されます）
+
+   ```bash
+   npm version 1.1.0 --no-git-tag-version
+   ```
+
+2. 変更を `main` に入れます。タグはワークフローが付けるので、手元で作る必要はありません
+
+`version` を上げないまま配布物（`dist/`、`package.json`）が変わった場合は、ワークフローのログに警告が出ます。

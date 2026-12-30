@@ -5,6 +5,11 @@ on:
     branches:
       - main
 
+# タグの push の衝突や、古いビルドによる release の上書きを防ぐ
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -27,6 +32,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          TAG="v$(node -p "require('./package.json').version")"
+          # ls-remote --exit-code: 0 = タグあり, 2 = タグなし, それ以外 = 失敗
+          tag_status=0
+          git ls-remote --exit-code origin "refs/tags/$TAG" || tag_status=$?
+          if [ "$tag_status" -ne 0 ] && [ "$tag_status" -ne 2 ]; then
+            echo "::error::タグ $TAG の有無を確認できませんでした"
+            exit "$tag_status"
+          fi
           mkdir /tmp/release
           cp -r dist/ /tmp/release/
           cp package.json /tmp/release/
@@ -39,4 +52,19 @@ jobs:
           cp /tmp/release/README.md ./README.md
           git add dist/ package.json README.md
           git commit -m "release: $(date +'%Y-%m-%d %H:%M:%S')"
-          git push origin release --force
+          if [ "$tag_status" -eq 2 ]; then
+            git tag "$TAG"
+            # 強制（+）は release ブランチだけ。タグは上書きしない
+            git push --atomic origin +refs/heads/release:refs/heads/release "refs/tags/$TAG"
+          else
+            git fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
+            diff_status=0
+            git diff --quiet "refs/tags/$TAG" HEAD -- dist package.json || diff_status=$?
+            if [ "$diff_status" -eq 1 ]; then
+              echo "::warning::配布物がタグ $TAG と異なります。package.json の version を上げ忘れていないか確認してください"
+            elif [ "$diff_status" -ne 0 ]; then
+              echo "::error::タグ $TAG との差分を確認できませんでした"
+              exit "$diff_status"
+            fi
+            git push origin +refs/heads/release:refs/heads/release
+          fi
